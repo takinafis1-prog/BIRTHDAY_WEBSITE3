@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Happy Birthday</title>
+<meta name="color-scheme" content="dark">
+
+<style>
+  /* ---------------- Global theme ---------------- */
+  :root{
+    --gold: #f5c76b;
+    --gold-2: #d9ad4a;
+    --ash-1: #0b0b0b;
+    --ash-2: #161616;
+    --muted: rgba(255,255,255,0.08);
+    --glass: rgba(255,255,255,0.04);
+  }
+  html,body{height:100%; margin:0; font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background: radial-gradient(1200px 600px at 10% 10%, rgba(245,199,107,0.03), transparent), linear-gradient(180deg,var(--ash-1), var(--ash-2)); color: #fff; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;}
+  a{color:var(--gold); text-decoration:none}
+  /* container */
+  .wrap{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:36px 20px; box-sizing:border-box;}
+
+  /* greenery (decor) */
+  .leaf-left, .leaf-right { position:fixed; top:0; width:160px; opacity:0.9; pointer-events:none; z-index:1; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.6)); }
+  .leaf-left{left:-10px; transform: rotate(-18deg) translateY(-8px);}
+  .leaf-right{right:-10px; transform: rotate(18deg) translateY(-6px);}
+
+  /* card */
+  .card {
+    width:100%;
+    max-width:980px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:18px;
+    padding:28px;
+    box-sizing:border-box;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.6), 0 2px 0 rgba(255,215,0,0.02) inset;
+    position:relative;
+    z-index:3;
+    display:grid;
+    grid-template-columns: 1fr 420px;
+    gap:30px;
+    align-items:center;
+  }
+
+  /* left column - intro */
+  .intro {
+    text-align:left;
+    padding: 10px 6px;
+  }
+  .brand {
+    font-size:14px; color:var(--gold); font-weight:700; letter-spacing:1px;
+  }
+  .title {
+    margin:12px 0 6px 0;
+    font-size:38px;
+    line-height:1.02;
+    color: #fff;
+    letter-spacing: -0.5px;
+  }
+  .title .gold { color: var(--gold); text-shadow:0 6px 28px rgba(245,199,107,0.08); }
+
+  .subtitle {
+    margin:8px 0 18px 0; color:rgba(255,255,255,0.7); font-size:15px;
+  }
+
+  .intro .start-btn {
+    display:inline-flex; gap:10px; align-items:center; background:linear-gradient(180deg,var(--gold),var(--gold-2)); border:none; color:#111; padding:12px 18px; border-radius:999px; font-weight:700; cursor:pointer; box-shadow: 0 8px 30px rgba(213,161,61,0.18);
+  }
+  .intro .hint { display:block; margin-top:12px; color:rgba(255,255,255,0.6); font-size:13px; }
+
+  /* right column - preview */
+  .preview {
+    display:flex; flex-direction:column; align-items:center; gap:14px;
+  }
+  .preview .frame {
+    width:100%; max-width:420px; border-radius:14px; overflow:hidden; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.02); box-shadow: 0 6px 30px rgba(0,0,0,0.6);
+  }
+  .preview .frame .title-mini { padding:12px; font-weight:700; color:var(--gold); background: linear-gradient(90deg, rgba(245,199,107,0.05), transparent); font-size:14px; text-align:left; }
+
+  .small-note { color: rgba(255,255,255,0.65); font-size:13px; text-align:center; padding:0 6px; }
+
+  /* Birthday screen area (below card) */
+  #birthday-area { display:none; margin-top:26px; }
+
+  /* happy birthday animated headline */
+  .happy {
+    font-size:52px; text-align:center; margin:10px 0 6px 0; color:var(--gold);
+    letter-spacing:1px; transform-origin:center;
+    text-shadow: 0 10px 30px rgba(213,161,61,0.06), 0 2px 8px rgba(0,0,0,0.6);
+    animation: headlineEnter 1.6s cubic-bezier(.2,.9,.3,1);
+  }
+  @keyframes headlineEnter {
+    0% { transform: translateY(24px) scale(.7); opacity:0; filter:blur(6px); }
+    60% { transform: translateY(-6px) scale(1.05); opacity:1; filter:blur(0); }
+    100% { transform: translateY(0) scale(1); }
+  }
+
+  .sub-msg { text-align:center; color:rgba(255,255,255,0.8); margin-bottom:14px; font-size:16px; }
+
+  /* slider area */
+  .slider-wrap { display:flex; align-items:center; justify-content:center; gap:18px; flex-wrap:wrap; padding:12px; }
+  .slider {
+    width:100%;
+    max-width:780px;
+    border-radius:12px;
+    overflow:hidden;
+    background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));
+    border:1px solid rgba(255,255,255,0.02);
+    box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+    position:relative;
+  }
+
+  .slides {
+    display:flex;
+    transition: transform 0.7s ease-in-out;
+    will-change: transform;
+  }
+
+  .slide {
+    min-width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background: linear-gradient(0deg, rgba(0,0,0,0.18), rgba(0,0,0,0.02));
+  }
+
+  .slide img {
+    display:block;
+    width:100%;
+    height:auto;
+    max-height:70vh;               /* limit so it fits screens */
+    object-fit: contain;           /* show full photo - no crop */
+    object-position: center;
+    transition: transform 6s ease; /* soft ken-burns */
+    transform-origin:center;
+  }
+
+  /* on active slide apply slight zoom-in for Ken Burns */
+  .slide.active img { transform: scale(1.03); }
+
+  /* controls */
+  .controls {
+    position:absolute; left:10px; top:50%; transform:translateY(-50%); z-index:8;
+  }
+  .controls.right { left:auto; right:10px; }
+  .btn-circle {
+    width:44px; height:44px; display:flex; align-items:center; justify-content:center; border-radius:999px; background:rgba(0,0,0,0.45); color:var(--gold); border:1px solid rgba(245,199,107,0.06); cursor:pointer; backdrop-filter: blur(4px);
+  }
+  .dots { text-align:center; margin-top:12px; display:flex; gap:8px; justify-content:center; }
+  .dot {
+    width:12px; height:12px; border-radius:50%; background:rgba(255,255,255,0.12); cursor:pointer; border:1px solid rgba(0,0,0,0.3);
+  }
+  .dot.active { background:var(--gold); box-shadow:0 6px 16px rgba(245,199,107,0.12); }
+
+  /* play/pause music button */
+  .music-btn {
+    position:fixed; bottom:18px; right:18px; z-index:30;
+    width:62px; height:62px; border-radius:999px; display:flex; align-items:center; justify-content:center; background: linear-gradient(180deg,var(--gold), var(--gold-2)); color:#0b0b0b; font-weight:800; cursor:pointer;
+    box-shadow: 0 10px 30px rgba(213,161,61,0.14);
+  }
+
+  /* floating hearts & confetti style nodes */
+  .floating { position:fixed; bottom:12px; left:0; right:0; pointer-events:none; z-index:20; }
+  .particle {
+    position:fixed; font-size:20px; pointer-events:none; opacity:0.95;
+    transform-origin:center;
+  }
+
+  /* secret message modal */
+  .modal {
+    position:fixed; inset:0; display:none; align-items:center; justify-content:center; z-index:60;
+    background: linear-gradient(0deg, rgba(0,0,0,0.6), rgba(0,0,0,0.6));
+  }
+  .modal .box {
+    width:92%; max-width:720px; background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:12px; padding:22px; text-align:left; border: 1px solid rgba(255,255,255,0.02);
+  }
+  .btn-gold {
+    background:linear-gradient(180deg,var(--gold),var(--gold-2)); color:#0b0b0b; padding:10px 16px; border-radius:8px; border:none; cursor:pointer; font-weight:700;
+  }
+
+  /* footer signature */
+  .signature { text-align:center; margin-top:20px; color:rgba(245,199,107,0.92); font-family: 'Segoe Script', cursive; font-size:20px; }
+
+  /* responsive layout */
+  @media(max-width:940px){
+    .card{ grid-template-columns: 1fr; padding:20px; gap:18px; }
+    .preview{ order:-1; }
+  }
+  @media(max-width:640px){
+    .title{ font-size:28px; }
+    .happy{ font-size:34px; }
+    .card{ padding:18px; }
+    .leaf-left, .leaf-right{ width:110px; opacity:0.75; }
+    .slide img { max-height:56vh; }
+  }
+
+</style>
+</head>
+<body>
+
+  <!-- greenery -->
+  <img src="images/leaf-left.png" alt="" class="leaf-left">
+  <img src="images/leaf-right.png" alt="" class="leaf-right">
+
+  <div class="wrap">
+    <div class="card" role="main">
+      <div class="intro" aria-hidden="false">
+        <div class="brand">A little surprise</div>
+        <div class="title">For Someone <span class="gold">Very Special</span></div>
+        <div class="subtitle">Click the golden button below if it’s your birthday — everything will reveal with pictures, music and a small secret message.</div>
+
+        <button class="start-btn" id="revealBtn" aria-pressed="false">
+          🎉 It’s my birthday!
+        </button>
+        <div class="hint">Mobile-friendly. Swipe images. Use the golden music button to pause/resume.</div>
+
+        <div style="margin-top:16px;">
+          <button class="btn-gold" style="margin-right:8px;" id="openSecret">Open a small love note</button>
+          <button class="btn-gold" id="giftBtn">Reveal a gift</button>
+        </div>
+      </div>
+
+        <!-- <div class="frame" role="img" aria-label="Preview of surprise">
+          <div class="title-mini">Preview</div>
+          <div style="padding:14px; display:flex; gap:10px; align-items:center; justify-content:center; flex-direction:column;">
+            <svg width="110" height="110" viewBox="0 0 24 24" fill="none" style="filter:drop-shadow(0 6px 18px rgba(0,0,0,0.6));">
+              <rect x="0" y="0" width="24" height="24" rx="8" fill="#111"></rect>
+              <path d="M7 12l3 3 7-7" stroke="#f5c76b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <div style="font-weight:700; color:var(--gold);">Classy • Aesthetic • Responsive</div>
+            <div class="small-note">Works great on phones and laptops. Add images in <code>images/</code> and audio in <code>audio/</code>.</div>
+          </div>
+        </div> -->
+        <!-- <div class="small-note">Music will play after you click the birthday button (browser autoplay rules).</div>
+      </div> -->
+    </div>
+  </div>
+
+  <!-- birthday area (revealed) -->
+  <div id="birthday-area" style="padding:26px 20px;">
+    <div class="happy">✨ Happy Birthday ✨</div>
+    <div class="sub-msg">May your day be golden, calm and full of warm memories.</div>
+
+    <div class="slider-wrap">
+      <div class="slider" id="sliderWrap">
+        <div class="slides" id="slides">
+          <!-- Add images file names inside images/ folder. Keep full-person photos for best result -->
+          <div class="slide active"><img src="source/Binty1.jpg" alt="photo 1"></div>
+          <div class="slide"><img src="source/Binty2.jpg" alt="photo 2"></div>
+          <div class="slide"><img src="source/Binty3.jpg" alt="photo 3"></div>
+          <div class="slide"><img src="source/Binty4.jpg" alt="photo 4"></div>
+        </div>
+
+        <!-- controls -->
+        <div class="controls" style="left:12px;"><button class="btn-circle" id="prevBtn" aria-label="Previous">‹</button></div>
+        <div class="controls right" style="right:12px;"><button class="btn-circle" id="nextBtn" aria-label="Next">›</button></div>
+
+      </div> <!-- slider -->
+    </div>
+
+    <div class="dots" id="dots"></div>
+
+    <div style="text-align:center; margin-top:18px;">
+      <button class="btn-gold" id="replayConfetti">Celebrate Again</button>
+    </div>
+
+    <div class="signature">— With love, always</div>
+  </div>
+
+  <!-- music control -->
+  <div class="music-btn" id="musicBtn" title="Play / Pause music">▶</div>
+  <audio id="bgAudio" src="source/happy-birthday-314197.mp3" loop preload="auto"></audio>
+
+  <!-- floating container (particles) -->
+  <div class="floating" id="floating"></div>
+
+  <!-- secret modal -->
+  <div class="modal" id="modal">
+    <div class="box" role="dialog" aria-modal="true">
+      <h2 style="margin-top:0; color:var(--gold);">A little message</h2>
+      <p style="color:rgba(255,255,255,0.9); font-size:16px;">
+        Happy Birthday — you mean the world to me. Thank you for being you. I made this small surprise for you. 💛
+      </p>
+      <div style="display:flex; gap:10px; margin-top:16px; justify-content:flex-end;">
+        <button class="btn-gold" id="modalClose">Close</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ---------------- utilities ---------------- */
+const revealBtn = document.getElementById('revealBtn');
+const birthdayArea = document.getElementById('birthday-area');
+const bgAudio = document.getElementById('bgAudio');
+const musicBtn = document.getElementById('musicBtn');
+const slidesEl = document.getElementById('slides');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const dotsContainer = document.getElementById('dots');
+const floating = document.getElementById('floating');
+const modal = document.getElementById('modal');
+const openSecret = document.getElementById('openSecret');
+const modalClose = document.getElementById('modalClose');
+const giftBtn = document.getElementById('giftBtn');
+const replayConfettiBtn = document.getElementById('replayConfetti');
+
+let slides = Array.from(document.querySelectorAll('.slide'));
+let index = 0;
+let autoplayInterval = null;
+
+/* ---------------- reveal birthday ---------------- */
+revealBtn.addEventListener('click', () => {
+  // hide intro card area smoothly
+  document.querySelector('.wrap').style.display = 'none';
+  // show birthday area
+  birthdayArea.style.display = 'block';
+  // start audio only after click (avoids autoplay block)
+  bgAudio.play().catch(()=>{/* autoplay blocked */});
+  musicBtn.innerText = '⏸';
+  // start slider autoplay
+  startAutoplay();
+  // confetti burst
+  burstConfetti();
+});
+
+/* ---------------- music controls ---------------- */
+let musicPlaying = false;
+musicBtn.addEventListener('click', () => {
+  if (bgAudio.paused) {
+    bgAudio.play();
+    musicBtn.innerText = '⏸'; musicPlaying = true;
+  } else {
+    bgAudio.pause();
+    musicBtn.innerText = '▶'; musicPlaying = false;
+  }
+});
+bgAudio.addEventListener('play', ()=>{ musicBtn.innerText='⏸'; musicPlaying = true; });
+bgAudio.addEventListener('pause', ()=>{ musicBtn.innerText='▶'; musicPlaying = false; });
+
+/* ---------------- build dots ---------------- */
+function buildDots() {
+  dotsContainer.innerHTML = '';
+  slides = Array.from(document.querySelectorAll('.slide'));
+  slides.forEach((s,i)=>{
+    const d = document.createElement('div'); d.className='dot'; if(i===0) d.classList.add('active');
+    d.addEventListener('click', ()=> showSlide(i));
+    dotsContainer.appendChild(d);
+  });
+}
+buildDots();
+
+/* ---------------- show slide ---------------- */
+function showSlide(n){
+  const total = slides.length;
+  if(n<0) n = total - 1;
+  if(n>=total) n = 0;
+  index = n;
+  slidesEl.style.transform = `translateX(-${index * 100}%)`;
+  document.querySelectorAll('.dot').forEach((el,idx)=> el.classList.toggle('active', idx===index));
+  // update active class for ken-burns zoom
+  document.querySelectorAll('.slide').forEach((s,idx)=> s.classList.toggle('active', idx===index));
+}
+
+/* ---------------- next / prev ---------------- */
+nextBtn.addEventListener('click', ()=> { showSlide(index+1); resetAutoplay(); });
+prevBtn.addEventListener('click', ()=> { showSlide(index-1); resetAutoplay(); });
+
+/* ---------------- autoplay ---------------- */
+function startAutoplay(){
+  stopAutoplay();
+  autoplayInterval = setInterval(()=> { showSlide(index+1); }, 4000);
+}
+function stopAutoplay(){ if(autoplayInterval) clearInterval(autoplayInterval); autoplayInterval = null; }
+function resetAutoplay(){ stopAutoplay(); startAutoplay(); }
+
+/* ---------------- swipe (mobile) ---------------- */
+let touchStartX = 0, touchEndX = 0;
+const sliderWrap = document.getElementById('sliderWrap');
+sliderWrap.addEventListener('touchstart', (e)=> touchStartX = e.changedTouches[0].clientX);
+sliderWrap.addEventListener('touchend', (e)=> { touchEndX = e.changedTouches[0].clientX; handleGesture(); });
+function handleGesture(){
+  if(touchStartX - touchEndX > 40) { showSlide(index+1); resetAutoplay(); }
+  if(touchEndX - touchStartX > 40) { showSlide(index-1); resetAutoplay(); }
+}
+
+/* ---------------- initial set - ensure images fit before transform ---------------- */
+window.addEventListener('load', () => {
+  // reset transform so first slide shows perfectly
+  showSlide(0);
+});
+
+/* ---------------- floating hearts / subtle particles ---------------- */
+function spawnParticle(kind, left, delay=0){
+  const el = document.createElement('div');
+  el.className = 'particle';
+  el.style.left = `${left}vw`;
+  el.style.bottom = '-8vh';
+  el.style.fontSize = (12 + Math.random()*18) + 'px';
+  el.style.opacity = 0.95;
+  el.style.transform = `translateY(0)`;
+  if(kind === 'heart') el.innerText = '❤';
+  else if(kind === 'spark') el.innerText = '✦';
+  else el.innerText = '✨';
+  floating.appendChild(el);
+
+  const duration = 3000 + Math.random()*2000;
+  el.animate([
+    { transform: `translateY(0) scale(0.8)`, opacity:1 },
+    { transform: `translateY(-${70 + Math.random()*80}px) scale(1.2)`, opacity:0 }
+  ], { duration: duration, easing: 'cubic-bezier(.2,.9,.3,1)' });
+
+  setTimeout(()=> el.remove(), duration + 80);
+}
+setInterval(()=> spawnParticle(['heart','spark','spark'][Math.floor(Math.random()*3)], Math.random()*100), 900);
+
+/* ---------------- confetti burst (golden) ---------------- */
+function burstConfetti(){
+  for(let i=0;i<36;i++){
+    const el = document.createElement('div');
+    el.className = 'particle';
+    el.style.left = (10 + Math.random()*80) + 'vw';
+    el.style.bottom = '-2vh';
+    el.style.fontSize = (10 + Math.random()*18) + 'px';
+    el.style.opacity = 1;
+    el.innerText = (i%3===0) ? '✨' : '✦';
+    document.body.appendChild(el);
+    const dur = 900 + Math.random()*900;
+    el.animate([
+      { transform: `translateY(0) rotate(0deg)`, opacity:1 },
+      { transform: `translateY(-${180 + Math.random()*260}px) rotate(${Math.random()*720}deg)`, opacity:0 }
+    ], { duration: dur, easing:'cubic-bezier(.2,.9,.2,1)'});
+    setTimeout(()=> el.remove(), dur+80);
+  }
+}
+
+/* replay confetti */
+replayConfettiBtn.addEventListener('click', burstConfetti);
+
+/* open secret modal */
+openSecret.addEventListener('click', ()=> {
+  modal.style.display = 'flex';
+});
+modalClose.addEventListener('click', ()=> {
+  modal.style.display = 'none';
+});
+
+/* gift reveal - a small fun animation */
+giftBtn.addEventListener('click', ()=> {
+  // mini pop + confetti
+  const g = document.createElement('div');
+  g.style.position='fixed';
+  g.style.left='50%'; g.style.top='50%'; g.style.transform='translate(-50%,-50%) scale(0.6)';
+  g.style.background='linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02))';
+  g.style.border='1px solid rgba(255,255,255,0.03)';
+  g.style.padding='18px'; g.style.borderRadius='12px'; g.style.zIndex='70';
+  g.innerHTML = `<div style="color:${getComputedStyle(document.documentElement).getPropertyValue('--gold') || '#f5c76b'}; font-weight:800; font-size:18px; text-align:center;">Surprise!</div>
+                 <div style="color:rgba(255,255,255,0.9); margin-top:10px; text-align:center;">Open your message box for a more personal note. 💌</div>`;
+  document.body.appendChild(g);
+  g.animate([{transform:'translate(-50%,-50%) scale(0.6)', opacity:0},{transform:'translate(-50%,-50%) scale(1.06)', opacity:1},{transform:'translate(-50%,-50%) scale(1)', opacity:1}], { duration:700, easing:'cubic-bezier(.2,.9,.3,1)'});
+  setTimeout(()=> { burstConfetti(); setTimeout(()=> g.remove(),1600); }, 500);
+});
+
+/* ensure dots respond to number of slides if user adds/removes slides in markup */
+function refreshSlides() {
+  slides = Array.from(document.querySelectorAll('.slide'));
+  buildDotElements();
+  showSlide(index % slides.length);
+}
+function buildDotElements(){
+  dotsContainer.innerHTML = '';
+  slides.forEach((_,i)=> {
+    const d = document.createElement('div'); d.className='dot';
+    if(i===index) d.classList.add('active');
+    d.addEventListener('click', ()=> { showSlide(i); resetAutoplay(); });
+    dotsContainer.appendChild(d);
+  });
+}
+buildDotElements();
+
+/* resize handling: keep transform consistent */
+window.addEventListener('resize', ()=> { showSlide(index); });
+
+/* stop autoplay when page hidden */
+document.addEventListener('visibilitychange', ()=> {
+  if(document.hidden) stopAutoplay(); else startAutoplay();
+});
+
+/* small safety start */
+function startAutoplay(){ stopAutoplay(); autoplayInterval = setInterval(()=> { showSlide(index+1) }, 4500); }
+function stopAutoplay(){ if(typeof autoplayInterval !== 'undefined' && autoplayInterval) clearInterval(autoplayInterval); autoplayInterval = null; }
+
+/* polite initial state */
+musicBtn.innerText = '▶';
+</script>
+
+</body>
+</html>
